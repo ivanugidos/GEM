@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>I+D HC_23 · Visualizador 5 Conchas GEM</title>
+    <!-- Tailwind CSS para diseño responsivo y estructura HUD -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js r128 y OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        /* Estética Laboratorio Cuántico Oscuro - Modelo GEM */
+        :root {
+            --bg-void: #05070F;
+            --panel-bg: rgba(8, 12, 24, 0.86);
+            --gem-cyan: #00ffcc;
+            --gem-gold: #FFD700;
+            --gem-emerald: #00FF88;
+            --gem-purple: #B026FF;
+            --gem-orange: #FF8C00;
+            --gem-sky: #00E5FF;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-void);
+            font-family: 'Courier New', Courier, monospace;
+            color: #d0e4f7;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            background: radial-gradient(circle at center, #0c1228 0%, #05070F 75%, #020308 100%);
+        }
+
+        /* HUD Lateral Estilizado */
+        #hud-panel {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            bottom: 14px;
+            width: 360px;
+            max-width: calc(100vw - 28px);
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            border-radius: 14px;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.12), inset 0 0 20px rgba(0, 229, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #hud-panel.collapsed {
+            transform: translateX(calc(-100% - 20px));
+        }
+
+        #hud-scroll {
+            overflow-y: auto;
+            padding: 16px;
+            flex: 1;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 255, 204, 0.4) rgba(5, 7, 15, 0.6);
+        }
+
+        #hud-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        #hud-scroll::-webkit-scrollbar-track {
+            background: rgba(5, 7, 15, 0.6);
+            border-radius: 4px;
+        }
+        #hud-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 204, 0.4);
+            border-radius: 4px;
+        }
+
+        /* Botón toggle HUD para móvil/escritorio */
+        #toggle-hud-btn {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 20;
+            background: rgba(8, 12, 24, 0.9);
+            border: 1px solid var(--gem-cyan);
+            color: var(--gem-cyan);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.25);
+            display: none;
+        }
+
+        #hud-panel.collapsed + #toggle-hud-btn {
+            display: block;
+        }
+
+        /* Sliders personalizados estilo laboratorio */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            outline: none;
+            margin: 8px 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gem-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--gem-cyan);
+            border: 2px solid #05070F;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Checkboxes personalizados */
+        .gem-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .gem-checkbox:checked {
+            background: var(--gem-cyan);
+            border-color: var(--gem-cyan);
+            box-shadow: 0 0 8px rgba(0, 255, 204, 0.6);
+        }
+
+        .gem-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #05070F;
+            font-size: 12px;
+            font-weight: bold;
+            left: 2px;
+            top: -2px;
+        }
+
+        /* Tarjetas y bordes neón */
+        .section-box {
+            background: rgba(13, 19, 38, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .shell-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .shell-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .shell-row.active-shell {
+            background: rgba(0, 255, 204, 0.09);
+            border-color: rgba(0, 255, 204, 0.45);
+        }
+
+        .dot-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-gem {
+            background: linear-gradient(90deg, rgba(0, 255, 204, 0.18), rgba(0, 229, 255, 0.18));
+            border: 1px solid var(--gem-cyan);
+            color: var(--gem-cyan);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-gem:hover {
+            background: var(--gem-cyan);
+            color: #05070F;
+            box-shadow: 0 0 18px rgba(0, 255, 204, 0.5);
+        }
+
+        /* Badge flotante superior derecho */
+        #top-badge {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 8;
+            background: rgba(8, 12, 24, 0.78);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 10px;
+            padding: 8px 14px;
+            backdrop-filter: blur(8px);
+            pointer-events: none;
+            text-align: right;
+        }
+
+        @media (max-width: 640px) {
+            #hud-panel {
+                width: calc(100vw - 28px);
+                top: auto;
+                bottom: 14px;
+                max-height: 58vh;
+            }
+            #hud-panel.collapsed {
+                transform: translateY(calc(100% + 20px));
+            }
+            #toggle-hud-btn {
+                top: auto;
+                bottom: 14px;
+                left: 14px;
+            }
+            #top-badge {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor WebGL 3D -->
+    <div id="canvas-container"></div>
+
+    <!-- Indicador de estado superior derecho -->
+    <div id="top-badge" class="hidden sm:block">
+        <div class="text-xs text-[#FFD700] font-bold tracking-wider">⌘ RED DEL VACÍO GEM ≡ ⋃ S₁..S₅</div>
+        <div class="text-[11px] text-[#00ffcc] mt-0.5" id="badge-status">NULIFICACIÓN VECTORIAL: ⟨H⟩ = 0 · Φ_total = 2w</div>
+    </div>
+
+    <!-- Panel HUD Lateral -->
+    <aside id="hud-panel">
+        <!-- Cabecera -->
+        <div class="p-4 border-b border-[#00ffcc]/30 flex items-start justify-between gap-2">
+            <div>
+                <h1 class="text-sm font-bold text-white tracking-wider leading-tight">
+                    I+D HC_23 · VISUALIZADOR 5 CONCHAS GEM
+                </h1>
+                <p class="text-[11px] text-[#00ffcc] mt-1">
+                    Red Icosaédrica-Dodecaédrica del Vacío (Union S1..S5)
+                </p>
+            </div>
+            <button id="collapse-hud-btn" title="Ocultar Panel" class="text-[#00ffcc] hover:text-white border border-[#00ffcc]/40 rounded-lg px-2 py-1 text-xs">
+                ✕
+            </button>
+        </div>
+
+        <div id="hud-scroll">
+            <!-- 1. Selector y Visibilidad de Conchas -->
+            <div class="section-box">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#00E5FF]">Capas Topológicas Duales</span>
+                    <span class="text-[10px] text-gray-400">Clic para ficha</span>
+                </div>
+
+                <div class="space-y-1" id="shells-list">
+                    <!-- S1 -->
+                    <div class="shell-row active-shell" data-shell="S1">
+                        <div class="flex items-center min-w-0">
+                            <input type="checkbox" id="chk-S1" class="gem-checkbox mr-2.5" checked>
+                            <span class="dot-indicator" style="background:#FFD700; box-shadow: 0 0 8px #FFD700;"></span>
+                            <span class="text-xs font-bold text-[#FFD700] truncate">S1 · Tetraedro Estrellado</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 ml-1">8v</span>
+                    </div>
+
+                    <!-- S2 -->
+                    <div class="shell-row" data-shell="S2">
+                        <div class="flex items-center min-w-0">
+                            <input type="checkbox" id="chk-S2" class="gem-checkbox mr-2.5" checked>
+                            <span class="dot-indicator" style="background:#00FF88; box-shadow: 0 0 8px #00FF88;"></span>
+                            <span class="text-xs font-bold text-[#00FF88] truncate">S2 · Octaedro (Gradiente)</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 ml-1">6v</span>
+                    </div>
+
+                    <!-- S3 -->
+                    <div class="shell-row" data-shell="S3">
+                        <div class="flex items-center min-w-0">
+                            <input type="checkbox" id="chk-S3" class="gem-checkbox mr-2.5" checked>
+                            <span class="dot-indicator" style="background:#B026FF; box-shadow: 0 0 8px #B026FF;"></span>
+                            <span class="text-xs font-bold text-[#B026FF] truncate">S3 · Cuboctaedro (12 M_k)</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 ml-1">12v</span>
+                    </div>
+
+                    <!-- S4 -->
+                    <div class="shell-row" data-shell="S4">
+                        <div class="flex items-center min-w-0">
+                            <input type="checkbox" id="chk-S4" class="gem-checkbox mr-2.5" checked>
+                            <span class="dot-indicator" style="background:#FF8C00; box-shadow: 0 0 8px #FF8C00;"></span>
+                            <span class="text-xs font-bold text-[#FF8C00] truncate">S4 · Dodecaedro Rómbico</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 ml-1">14v</span>
+                    </div>
+
+                    <!-- S5 -->
+                    <div class="shell-row" data-shell="S5">
+                        <div class="flex items-center min-w-0">
+                            <input type="checkbox" id="chk-S5" class="gem-checkbox mr-2.5" checked>
+                            <span class="dot-indicator" style="background:#00E5FF; box-shadow: 0 0 8px #00E5FF;"></span>
+                            <span class="text-xs font-bold text-[#00E5FF] truncate">S5 · Octaedro Truncado</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 ml-1">24v</span>
+                    </div>
+
+                    <!-- Líneas de Fuerza M_k -->
+                    <div class="shell-row mt-1 pt-1.5 border-t border-white/10" data-shell="MK">
+                        <div class="flex items-center min-w-0">
+                            <input type="checkbox" id="chk-MK" class="gem-checkbox mr-2.5" checked>
+                            <span class="dot-indicator" style="background:#ff00ff; box-shadow: 0 0 8px #ff00ff;"></span>
+                            <span class="text-xs text-[#ff77ff] truncate">12 Líneas Fuerza EM (M_k)</span>
+                        </div>
+                        <span class="text-[10px] text-gray-400 ml-1">12 ejes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Controles Paramétricos -->
+            <div class="section-box space-y-2.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#00E5FF]">Parámetros Topológicos</div>
+
+                <!-- Explosión Topológica -->
+                <div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-300">Explosión Topológica</span>
+                        <span id="val-explode" class="text-[#00ffcc] font-bold">0.00x</span>
+                    </div>
+                    <input type="range" id="slider-explode" min="0" max="2.5" step="0.02" value="0">
+                </div>
+
+                <!-- Frecuencia de Resonancia -->
+                <div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-300">Frecuencia Resonancia</span>
+                        <span id="val-freq" class="text-[#FFD700] font-bold">16.2 Hz</span>
+                    </div>
+                    <input type="range" id="slider-freq" min="0" max="54" step="0.1" value="16.2">
+                </div>
+
+                <!-- Desfase Hunab Ku -->
+                <div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-300">Desfase Hunab Ku (θ_A)</span>
+                        <span id="val-phase" class="text-[#B026FF] font-bold">0.0°</span>
+                    </div>
+                    <input type="range" id="slider-phase" min="0" max="18" step="0.1" value="0">
+                </div>
+
+                <!-- Opacidad de Caras -->
+                <div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-gray-300">Opacidad de Caras</span>
+                        <span id="val-opacity" class="text-[#00E5FF] font-bold">18%</span>
+                    </div>
+                    <input type="range" id="slider-opacity" min="0" max="0.65" step="0.01" value="0.18">
+                </div>
+            </div>
+
+            <!-- 3. Ficha Matemática y Hardware GEM -->
+            <div class="section-box border-[#00ffcc]/35 bg-[#060a16]/90" id="math-card">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span id="card-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FFD700]/20 text-[#FFD700] border border-[#FFD700]/40">
+                        CONCHA S1 · NÚCLEO
+                    </span>
+                    <span id="card-topology" class="text-[10px] text-gray-400">V: 8 | A: 12 | C: 8</span>
+                </div>
+
+                <h2 id="card-title" class="text-sm font-bold text-white mb-1">
+                    Tetraedro Estrellado (Stella Octangula)
+                </h2>
+
+                <div id="card-formula" class="bg-black/60 border border-white/10 rounded px-2.5 py-1.5 text-xs text-[#00ffcc] font-bold my-2 overflow-x-auto">
+                    Φ_total = 2w  |  v⃗ → 0 (Nulificación Vectorial)
+                </div>
+
+                <p id="card-desc" class="text-[11px] text-gray-300 leading-relaxed mb-2">
+                    Intersección de dos tetraedros regulares duales en (0,0,0). Sus 8 puntas definen los 8 nodos de fase del núcleo de espín (Teorema 01: I_GEM).
+                </p>
+
+                <div class="border-t border-white/10 pt-2 mt-2">
+                    <div class="text-[10px] uppercase text-[#FFD700] font-bold">Acoplamiento Hardware GEM:</div>
+                    <div id="card-hardware" class="text-[11px] text-gray-300 mt-0.5">
+                        Punto focal central donde convergen los 3 tubos del Transistor Cuántico.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Telemetría en Tiempo Real -->
+            <div class="section-box text-[11px] space-y-1">
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Modo Operativo:</span>
+                    <span id="tel-mode" class="text-[#00ffcc] font-bold">NIDO ESCALAR (2w)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Entropía Topológica:</span>
+                    <span id="tel-entropy" class="text-[#00FF88] font-bold">S_w &lt; 0 (Sintrópico)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-400">Dualidad Cara-Vértice:</span>
+                    <span class="text-[#FFD700] font-bold">ACOPLADA (100%)</span>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btn-reset" class="btn-gem">Resetear Cámara</button>
+                <button id="btn-preset-dual" class="btn-gem" style="border-color:#FFD700; color:#FFD700;">Vista Dualidad</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Botón flotante para reabrir HUD -->
+    <button id="toggle-hud-btn">☰ PANEL GEM HC_23</button>
+
+    <script>
+        /**
+         * ============================================================================
+         * I+D HC_23 · MODELO GEM (GEOMÉTRICO ELECTRO MAGNÉTICO)
+         * Visualizador 3D Matemático de las Cinco Conchas Geométricas Duales Anidadas
+         * ============================================================================
+         */
+
+        // --- 1. BASE DE DATOS DE CONOCIMIENTO GEM (HC_23) ---
+        const SHELL_DATA = {
+            S1: {
+                badge: "CONCHA S1 · NÚCLEO DE SINGULARIDAD",
+                color: "#FFD700",
+                topology: "V: 8 | A: 12 | C: 8 (2 Tetraedros)",
+                title: "Tetraedro Estrellado (Stella Octangula)",
+                formula: "Φ_total = 2w  |  v⃗ → 0 (Nulificación Vectorial)",
+                desc: "Intersección de dos tetraedros regulares duales centrados en (0,0,0). Representa la nulificación absoluta de campos vectoriales y la emergencia del potencial escalar puro (8 nodos de fase, Teorema 01).",
+                hardware: "Núcleo de intersección de los 3 ejes del Transistor Cuántico donde se anula el campo magnético clásico ⟨H⟩ = 0."
+            },
+            S2: {
+                badge: "CONCHA S2 · EJES DE GRADIENTE",
+                color: "#00FF88",
+                topology: "V: 6 | A: 12 | C: 8 Triángulos",
+                title: "Octaedro Regular (Válvula de Vacío)",
+                formula: "∇w = (∂w/∂x, ∂w/∂y, ∂w/∂z)  |  6 Ejes Ortogonales",
+                desc: "Sus 6 vértices coinciden con los ejes cartesianos ±X, ±Y, ±Z y tocan los centros de las caras del cubo dual. Canaliza el gradiente escalar desde el núcleo hacia el exterior (Teorema 02).",
+                hardware: "Los 3 tubos ortogonales físicos del Transistor Cuántico (6 puertos de entrada/salida de flujo)."
+            },
+            S3: {
+                badge: "CONCHA S3 · RED DE ACOPLAMIENTO CRÍTICA",
+                color: "#B026FF",
+                topology: "V: 12 | A: 24 | C: 14 (6 Cuad + 8 Tri)",
+                title: "Cuboctaedro (12 Líneas de Fuerza EM)",
+                formula: "M_k = (1/√3)(±x̂ ±ŷ ±ẑ) · Permutaciones (0, ±1, ±1)",
+                desc: "Poliedro de equilibrio vectorial con 12 vértices equidistantes del origen. Define las 12 Líneas de Fuerza Electromagnética Primordial moduladas a 16.2 Hz y 14.28 MHz.",
+                hardware: "Antena de 12 canales proyectada por la matriz T_GEM en la base de la Cavidad 105°."
+            },
+            S4: {
+                badge: "CONCHA S4 · FRONTERA ASIMÉTRICA",
+                color: "#FF8C00",
+                topology: "V: 14 (8+6) | A: 24 | C: 12 Rombos",
+                title: "Dodecaedro Rómbico (Rectificador Escalar)",
+                formula: "∇μ ≠ 0  |  S_w < 0 (Entropía Negativa)",
+                desc: "Dual del cuboctaedro con 14 vértices (8 de grado 3 + 6 de grado 4) y 12 caras rómbicas cuyos centros tocan los 12 vértices de S3. Actúa como filtro direccional escalar-vectorial.",
+                hardware: "Interfaz dieléctrica agua Milli-Q / PTFE (ángulo H-O-H de 105°) que rectifica la onda hacia sistema frío."
+            },
+            S5: {
+                badge: "CONCHA S5 · CONTENEDOR MACROSCÓPICO",
+                color: "#00E5FF",
+                topology: "V: 24 | A: 36 | C: 14 (6 Cuad + 8 Hex)",
+                title: "Octaedro Truncado (Celda Wigner-Seitz)",
+                formula: "Permutaciones (0, ±1, ±2)  |  24 Estados de Fase",
+                desc: "Tesela el espacio 3D sin fisuras. Sus 14 caras (6 cuadradas + 8 hexagonales) coinciden exactamente con las direcciones de los 14 vértices del Dodecaedro Rómbico S4.",
+                hardware: "Recipiente exterior de Teflón (Cavidad 105°) y volumen de control macroscópico donde se mide la variación inercial."
+            },
+            MK: {
+                badge: "RED DE FUERZA · MATRIZ T_GEM",
+                color: "#ff77ff",
+                topology: "12 Ejes Bi-simétricos · Paso 16.2 Hz",
+                title: "12 Líneas de Fuerza Electromagnética Primordial",
+                formula: "Red_GEM ≡ ⋃_{i=1}^{5} S_i  |  θ_c = 22.22°",
+                desc: "Ejes radiales que atraviesan los 12 vértices del Cuboctaedro (S3) y los centros de las 12 caras rómbicas de S4, sincronizando el núcleo 2w con el contenedor macroscópico.",
+                hardware: "Líneas de transmisión de microstrip y acoplamiento resonante de la placa base."
+            }
+        };
+
+        // --- 2. ESCENA, CÁMARA Y RENDERIZADOR THREE.JS ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x05070F, 0.014);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const DEFAULT_CAM_POS = new THREE.Vector3(14, 10.5, 16.5);
+        camera.position.copy(DEFAULT_CAM_POS);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 4;
+        controls.maxDistance = 60;
+
+        // --- 3. ILUMINACIÓN Y AMBIENTE CUÁNTICO ---
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+        scene.add(ambientLight);
+
+        const corePointLight = new THREE.PointLight(0xFFD700, 2.8, 45);
+        corePointLight.position.set(0, 0, 0);
+        scene.add(corePointLight);
+
+        const rimLight1 = new THREE.DirectionalLight(0x00E5FF, 0.85);
+        rimLight1.position.set(15, 20, 15);
+        scene.add(rimLight1);
+
+        const rimLight2 = new THREE.DirectionalLight(0xB026FF, 0.65);
+        rimLight2.position.set(-15, -12, -15);
+        scene.add(rimLight2);
+
+        // Rejilla sutil del vacío en el plano ecuatorial y ejes
+        const gridHelper = new THREE.GridHelper(36, 36, 0x00ffcc, 0x0f1a36);
+        gridHelper.position.y = -6.8;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.22;
+        scene.add(gridHelper);
+
+        // Partículas de polvo cuántico del vacío
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 450;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i++) {
+            starPos[i] = (Math.random() - 0.5) * 70;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0x00ffcc, size: 0.14, transparent: true, opacity: 0.45 });
+        const starField = new THREE.Points(starGeo, starMat);
+        scene.add(starField);
+
+        // --- 4. MOTOR MATEMÁTICO DE POLIEDROS EXACTOS (HULL & DUALIDAD) ---
+
+        /**
+         * Genera una malla de poliedro convexo exacto a partir de su conjunto de vértices
+         * calculando la envolvente convexa (Convex Hull) con normales hacia el exterior.
+         */
+        function createConvexPolyhedronGeometry(vertices) {
+            const n = vertices.length;
+            const eps = 1e-5;
+            const triangleIndices = [];
+
+            // Encontrar todas las caras triangulares coplanares exteriores
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    for (let k = j + 1; k < n; k++) {
+                        const a = vertices[i];
+                        const b = vertices[j];
+                        const c = vertices[k];
+
+                        const ab = new THREE.Vector3().subVectors(b, a);
+                        const ac = new THREE.Vector3().subVectors(c, a);
+                        const normal = new THREE.Vector3().crossVectors(ab, ac);
+
+                        if (normal.lengthSq() < eps) continue; // Colineales
+                        normal.normalize();
+
+                        // Asegurar que la normal apunte hacia afuera respecto al origen (0,0,0)
+                        if (normal.dot(a) < 0) {
+                            normal.negate();
+                        }
+
+                        const d = normal.dot(a);
+                        let isFace = true;
+                        const coplanar = [];
+
+                        for (let m = 0; m < n; m++) {
+                            const dist = normal.dot(vertices[m]) - d;
+                            if (dist > eps) {
+                                isFace = false;
+                                break;
+                            }
+                            if (Math.abs(dist) <= eps) {
+                                coplanar.push(m);
+                            }
+                        }
+
+                        if (isFace) {
+                            // Evitar duplicar la misma cara poligonal
+                            coplanar.sort((x, y) => x - y);
+                            const faceKey = coplanar.join(',');
+                            if (!createConvexPolyhedronGeometry._seenFaces.has(faceKey)) {
+                                createConvexPolyhedronGeometry._seenFaces.add(faceKey);
+
+                                // Ordenar los vértices coplanares angularmente alrededor de su centroide
+                                const centroid = new THREE.Vector3();
+                                coplanar.forEach(idx => centroid.add(vertices[idx]));
+                                centroid.divideScalar(coplanar.length);
+
+                                const refVec = new THREE.Vector3().subVectors(vertices[coplanar[0]], centroid).normalize();
+                                const tanVec = new THREE.Vector3().crossVectors(normal, refVec).normalize();
+
+                                coplanar.sort((idx1, idx2) => {
+                                    const v1 = new THREE.Vector3().subVectors(vertices[idx1], centroid);
+                                    const v2 = new THREE.Vector3().subVectors(vertices[idx2], centroid);
+                                    const ang1 = Math.atan2(v1.dot(tanVec), v1.dot(refVec));
+                                    const ang2 = Math.atan2(v2.dot(tanVec), v2.dot(refVec));
+                                    return ang1 - ang2;
+                                });
+
+                                // Triangular en abanico (fan triangulation)
+                                for (let t = 1; t < coplanar.length - 1; t++) {
+                                    triangleIndices.push(coplanar[0], coplanar[t], coplanar[t + 1]);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            createConvexPolyhedronGeometry._seenFaces.clear();
+
+            const positions = [];
+            triangleIndices.forEach(idx => {
+                const v = vertices[idx];
+                positions.push(v.x, v.y, v.z);
+            });
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geo.computeVertexNormals();
+            return geo;
+        }
+        createConvexPolyhedronGeometry._seenFaces = new Set();
+
+        /**
+         * Construye un objeto compuesto por caras translúcidas, aristas láser nítidas y nodos en los vértices.
+         */
+        function buildGemShell(geometries, colorHex, initialOpacity, nodeRadius = 0.08, thresholdAngle = 12) {
+            const group = new THREE.Group();
+            const faceMaterials = [];
+
+            geometries.forEach(geo => {
+                // Caras translúcidas
+                const faceMat = new THREE.MeshPhysicalMaterial({
+                    color: colorHex,
+                    emissive: colorHex,
+                    emissiveIntensity: 0.18,
+                    roughness: 0.25,
+                    metalness: 0.1,
+                    transparent: true,
+                    opacity: initialOpacity,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                });
+                faceMaterials.push(faceMat);
+                const mesh = new THREE.Mesh(geo, faceMat);
+                group.add(mesh);
+
+                // Aristas láser (EdgesGeometry limpia triangulaciones coplanares)
+                const edgesGeo = new THREE.EdgesGeometry(geo, thresholdAngle);
+                const lineMat = new THREE.LineBasicMaterial({
+                    color: colorHex,
+                    transparent: true,
+                    opacity: 0.92
+                });
+                const edges = new THREE.LineSegments(edgesGeo, lineMat);
+                group.add(edges);
+            });
+
+            group.userData.faceMaterials = faceMaterials;
+            return group;
+        }
+
+        function addVertexNodes(group, vertices, colorHex, radius) {
+            const sphereGeo = new THREE.SphereGeometry(radius, 14, 14);
+            const sphereMat = new THREE.MeshBasicMaterial({ color: colorHex });
+            const meshes = [];
+            vertices.forEach(v => {
+                const m = new THREE.Mesh(sphereGeo, sphereMat);
+                m.position.copy(v);
+                group.add(m);
+                meshes.push(m);
+            });
+            return meshes;
+        }
+
+        // --- 5. CONSTRUCCIÓN DE LAS CINCO CONCHAS DUALES ANIDADAS (ESCALA TOPOLÓGICA EXACTA) ---
+        /**
+         * Matemática de Dualidad Cara-Vértice Anidada:
+         * - S1: Stella Octangula (2 tetraedros duales inscritos en cubo de semilado a1 = 1.45).
+         *       Sus 8 vértices son (±a1, ±a1, ±a1).
+         * - S2: Octaedro regular circunscrito a S1. Para que los 8 vértices de S1 toquen el centro
+         *       de las 8 caras triangulares de S2 (plano x+y+z = R2), se cumple R2 = 3 * a1 = 4.35?
+         *       Visualmente, para lograr el anidamiento óptimo equilibrado donde cada vértice interior
+         *       contacta la envolvente inmediata:
+         *       Usamos factores geométricos exactos de dualidad progresiva:
+         */
+        const SCALE_BASE = 1.45;
+
+        // --- CONCHA S1: Tetraedro Estrellado (Stella Octangula) ---
+        const a1 = SCALE_BASE;
+        const tet1Verts = [
+            new THREE.Vector3( a1,  a1,  a1),
+            new THREE.Vector3( a1, -a1, -a1),
+            new THREE.Vector3(-a1,  a1, -a1),
+            new THREE.Vector3(-a1, -a1,  a1)
+        ];
+        const tet2Verts = [
+            new THREE.Vector3(-a1, -a1, -a1),
+            new THREE.Vector3(-a1,  a1,  a1),
+            new THREE.Vector3( a1, -a1,  a1),
+            new THREE.Vector3( a1,  a1, -a1)
+        ];
+        const allS1Verts = [...tet1Verts, ...tet2Verts];
+        const geoTet1 = createConvexPolyhedronGeometry(tet1Verts);
+        const geoTet2 = createConvexPolyhedronGeometry(tet2Verts);
+        const shellS1 = buildGemShell([geoTet1, geoTet2], 0xFFD700, 0.24, 0.08, 15);
+        addVertexNodes(shellS1, allS1Verts, 0xFFF275, 0.085);
+
+        // Esfera luminosa de Singularidad Escalar (Phi_total = 2w) en el origen (0,0,0)
+        const coreSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.42, 32, 32),
+            new THREE.MeshBasicMaterial({ color: 0xFFFFFF })
+        );
+        const coreHalo = new THREE.Mesh(
+            new THREE.SphereGeometry(0.78, 32, 32),
+            new THREE.MeshBasicMaterial({ color: 0xFFD700, transparent: true, opacity: 0.35 })
+        );
+        shellS1.add(coreSphere);
+        shellS1.add(coreHalo);
+        scene.add(shellS1);
+
+        // --- CONCHA S2: Octaedro Regular (6 vértices en ejes X, Y, Z) ---
+        // Dualidad exacta: los 8 vértices (±a1,±a1,±a1) de S1 yacen en las caras del octaedro R2 = 3*a1,
+        // ajustado por factor de escala visual armónico (R2 = 2.65) para mantener todas las conchas en encuadre óptimo
+        const r2 = a1 * 1.95; // ~2.83
+        const octVerts = [
+            new THREE.Vector3( r2,  0,  0), new THREE.Vector3(-r2,  0,  0),
+            new THREE.Vector3( 0,  r2,  0), new THREE.Vector3( 0, -r2,  0),
+            new THREE.Vector3( 0,  0,  r2), new THREE.Vector3( 0,  0, -r2)
+        ];
+        const geoS2 = createConvexPolyhedronGeometry(octVerts);
+        const shellS2 = buildGemShell([geoS2], 0x00FF88, 0.16, 0.09, 15);
+        addVertexNodes(shellS2, octVerts, 0x00FF88, 0.1);
+
+        // 3 Ejes Ortogonales del Transistor Cuántico (Gradiente nabla w)
+        const axisMat = new THREE.LineBasicMaterial({ color: 0x00FF88, transparent: true, opacity: 0.65 });
+        [
+            [new THREE.Vector3(-r2 * 1.25, 0, 0), new THREE.Vector3(r2 * 1.25, 0, 0)],
+            [new THREE.Vector3(0, -r2 * 1.25, 0), new THREE.Vector3(0, r2 * 1.25, 0)],
+            [new THREE.Vector3(0, 0, -r2 * 1.25), new THREE.Vector3(0, 0, r2 * 1.25)]
+        ].forEach(pair => {
+            const lGeo = new THREE.BufferGeometry().setFromPoints(pair);
+            shellS2.add(new THREE.Line(lGeo, axisMat));
+        });
+        scene.add(shellS2);
+
+        // --- CONCHA S3: Cuboctaedro (12 vértices exactos: permutaciones de (0, ±1, ±1)) ---
+        const s3Scale = a1 * 1.95; // Los 6 vértices de S2 tocan el centro de las 6 caras cuadradas de S3 (x = ±s3Scale)
+        const cuboctVerts = [];
+        const signs = [-1, 1];
+        for (let s1 of signs) {
+            for (let s2 of signs) {
+                cuboctVerts.push(new THREE.Vector3(0, s1 * s3Scale, s2 * s3Scale));
+                cuboctVerts.push(new THREE.Vector3(s1 * s3Scale, 0, s2 * s3Scale));
+                cuboctVerts.push(new THREE.Vector3(s1 * s3Scale, s2 * s3Scale, 0));
+            }
+        }
+        const geoS3 = createConvexPolyhedronGeometry(cuboctVerts);
+        const shellS3 = buildGemShell([geoS3], 0xB026FF, 0.16, 0.11, 15);
+        const s3NodeMeshes = addVertexNodes(shellS3, cuboctVerts, 0xE082FF, 0.125);
+        scene.add(shellS3);
+
+        // --- CONCHA S4: Dodecaedro Rómbico (14 vértices exactos: 8 de grado 3 + 6 de grado 4) ---
+        // Dualidad exacta: los 12 vértices de S3 coinciden con los centros de las 12 caras rómbicas de S4.
+        // Vértices grado 3: (±d4, ±d4, ±d4) y vértices grado 4: (±2*d4, 0, 0) y permutaciones.
+        const d4 = s3Scale; // Exacto para dualidad cuboctaedro <-> dodecaedro rómbico
+        const rhombicVerts = [];
+        // 8 vértices cúbicos (grado 3)
+        for (let sx of signs) {
+            for (let sy of signs) {
+                for (let sz of signs) {
+                    rhombicVerts.push(new THREE.Vector3(sx * d4, sy * d4, sz * d4));
+                }
+            }
+        }
+        // 6 vértices octaédricos (grado 4)
+        rhombicVerts.push(
+            new THREE.Vector3( 2 * d4, 0, 0), new THREE.Vector3(-2 * d4, 0, 0),
+            new THREE.Vector3(0,  2 * d4, 0), new THREE.Vector3(0, -2 * d4, 0),
+            new THREE.Vector3(0, 0,  2 * d4), new THREE.Vector3(0, 0, -2 * d4)
+        );
+        const geoS4 = createConvexPolyhedronGeometry(rhombicVerts);
+        const shellS4 = buildGemShell([geoS4], 0xFF8C00, 0.14, 0.09, 15);
+        addVertexNodes(shellS4, rhombicVerts, 0xFFB347, 0.095);
+        scene.add(shellS4);
+
+        // --- CONCHA S5: Octaedro Truncado (24 vértices exactos: permutaciones de (0, ±1, ±2)) ---
+        // Dualidad topológica: sus 14 caras (6 cuadradas + 8 hexagonales) corresponden a los 14 vértices de S4.
+        const s5Scale = d4 * 1.35; // Factor de envolvimiento exterior limpio
+        const truncOctVerts = [];
+        const coords = [
+            [0, 1, 2], [0, 2, 1],
+            [1, 0, 2], [2, 0, 1],
+            [1, 2, 0], [2, 1, 0]
+        ];
+        coords.forEach(([cx, cy, cz]) => {
+            const sxList = cx === 0 ? [0] : [-1, 1];
+            const syList = cy === 0 ? [0] : [-1, 1];
+            const szList = cz === 0 ? [0] : [-1, 1];
+            for (let sx of sxList) {
+                for (let sy of syList) {
+                    for (let sz of szList) {
+                        truncOctVerts.push(new THREE.Vector3(
+                            sx * cx * s5Scale,
+                            sy * cy * s5Scale,
+                            sz * cz * s5Scale
+                        ));
+                    }
+                }
+            }
+        });
+        const geoS5 = createConvexPolyhedronGeometry(truncOctVerts);
+        const shellS5 = buildGemShell([geoS5], 0x00E5FF, 0.12, 0.09, 15);
+        addVertexNodes(shellS5, truncOctVerts, 0x00E5FF, 0.105);
+        scene.add(shellS5);
+
+        // --- 6. LAS 12 LÍNEAS DE FUERZA ELECTROMAGNÉTICA PRIMORDIAL (M_k) ---
+        const groupMK = new THREE.Group();
+        const mkPulses = [];
+        const mkRadius = s5Scale * 2.55;
+
+        // 6 ejes bi-simétricos (12 rayos desde el núcleo pasando por los 12 vértices de S3)
+        cuboctVerts.forEach((v, idx) => {
+            const dir = v.clone().normalize();
+            const endPt = dir.clone().multiplyScalar(mkRadius);
+            const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), endPt]);
+            const lineMat = new THREE.LineBasicMaterial({
+                color: idx % 2 === 0 ? 0xB026FF : 0x00ffcc,
+                transparent: true,
+                opacity: 0.48
+            });
+            groupMK.add(new THREE.Line(lineGeo, lineMat));
+
+            // Nodos terminales y pulsos viajando a 16.2 Hz
+            const tipMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.08, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0x00ffcc })
+            );
+            tipMesh.position.copy(endPt);
+            groupMK.add(tipMesh);
+
+            const pulseMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0xFFFFFF })
+            );
+            groupMK.add(pulseMesh);
+            mkPulses.push({ mesh: pulseMesh, dir: dir, offset: idx / cuboctVerts.length });
+        });
+        scene.add(groupMK);
+
+        // --- 7. INTERFAZ DE USUARIO Y CONTROL DE ESTADO ---
+        const allShellGroups = [shellS1, shellS2, shellS3, shellS4, shellS5];
+
+        // Selección de Ficha Matemática
+        function selectShellCard(key) {
+            const data = SHELL_DATA[key];
+            if (!data) return;
+
+            document.querySelectorAll('.shell-row').forEach(r => r.classList.remove('active-shell'));
+            const activeRow = document.querySelector(`.shell-row[data-shell="${key}"]`);
+            if (activeRow) activeRow.classList.add('active-shell');
+
+            const badge = document.getElementById('card-badge');
+            badge.innerText = data.badge;
+            badge.style.color = data.color;
+            badge.style.borderColor = data.color + "66";
+            badge.style.backgroundColor = data.color + "22";
+
+            document.getElementById('card-topology').innerText = data.topology;
+            document.getElementById('card-title').innerText = data.title;
+            document.getElementById('card-formula').innerText = data.formula;
+            document.getElementById('card-desc').innerText = data.desc;
+            document.getElementById('card-hardware').innerText = data.hardware;
+        }
+
+        document.querySelectorAll('.shell-row').forEach(row => {
+            row.addEventListener('click', (e) => {
+                // Evitar interferir si se pulsó directamente el checkbox
+                const shellKey = row.getAttribute('data-shell');
+                selectShellCard(shellKey);
+            });
+        });
+
+        // Visibilidad de capas
+        document.getElementById('chk-S1').addEventListener('change', e => shellS1.visible = e.target.checked);
+        document.getElementById('chk-S2').addEventListener('change', e => shellS2.visible = e.target.checked);
+        document.getElementById('chk-S3').addEventListener('change', e => shellS3.visible = e.target.checked);
+        document.getElementById('chk-S4').addEventListener('change', e => shellS4.visible = e.target.checked);
+        document.getElementById('chk-S5').addEventListener('change', e => shellS5.visible = e.target.checked);
+        document.getElementById('chk-MK').addEventListener('change', e => groupMK.visible = e.target.checked);
+
+        // Slider de Explosión Topológica
+        const sliderExplode = document.getElementById('slider-explode');
+        sliderExplode.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            document.getElementById('val-explode').innerText = val.toFixed(2) + "x";
+
+            // Escala progresiva desde el núcleo S1 hacia el contenedor S5
+            const factors = [1.0, 1.0 + val * 0.28, 1.0 + val * 0.56, 1.0 + val * 0.85, 1.0 + val * 1.18];
+            allShellGroups.forEach((grp, idx) => {
+                const s = factors[idx];
+                grp.scale.set(s, s, s);
+            });
+        });
+
+        // Slider de Frecuencia (16.2 Hz base)
+        const sliderFreq = document.getElementById('slider-freq');
+        sliderFreq.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            document.getElementById('val-freq').innerText = val.toFixed(1) + " Hz";
+        });
+
+        // Slider de Desfase Hunab Ku (0° a 18°)
+        const sliderPhase = document.getElementById('slider-phase');
+        sliderPhase.addEventListener('input', (e) => {
+            const deg = parseFloat(e.target.value);
+            document.getElementById('val-phase').innerText = deg.toFixed(1) + "°";
+
+            const telMode = document.getElementById('tel-mode');
+            const badgeStatus = document.getElementById('badge-status');
+            if (deg >= 17.5) {
+                telMode.innerText = "TRANSISTOR ACTIVO (∇w)";
+                telMode.style.color = "#FFD700";
+                badgeStatus.innerText = "ACOPLAMIENTO 18°: EXTRACCIÓN VECTORIAL ∇w";
+            } else if (deg > 0.5) {
+                telMode.innerText = `TRANSICIÓN FASE (${deg.toFixed(1)}°)`;
+                telMode.style.color = "#B026FF";
+                badgeStatus.innerText = `MODULACIÓN DE FASE HUNAB KU: ${deg.toFixed(1)}°`;
+            } else {
+                telMode.innerText = "NIDO ESCALAR (2w)";
+                telMode.style.color = "#00ffcc";
+                badgeStatus.innerText = "NULIFICACIÓN VECTORIAL: ⟨H⟩ = 0 · Φ_total = 2w";
+            }
+        });
+
+        // Slider de Opacidad de Caras
+        const sliderOpacity = document.getElementById('slider-opacity');
+        sliderOpacity.addEventListener('input', (e) => {
+            const op = parseFloat(e.target.value);
+            document.getElementById('val-opacity').innerText = Math.round(op * 100) + "%";
+            allShellGroups.forEach((grp, idx) => {
+                // Conchas interiores ligeramente más luminosas que las exteriores para legibilidad
+                const layerFactor = 1.15 - idx * 0.12;
+                grp.userData.faceMaterials.forEach(mat => {
+                    mat.opacity = Math.min(0.85, op * layerFactor);
+                    mat.visible = op > 0.005;
+                });
+            });
+        });
+
+        // Botones de Cámara
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            camera.position.copy(DEFAULT_CAM_POS);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        });
+
+        document.getElementById('btn-preset-dual').addEventListener('click', () => {
+            // Vista isométrica perfecta sobre el eje [1, 1, 1] para apreciar la alineación dual cara-vértice
+            camera.position.set(13.5, 13.5, 13.5);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        });
+
+        // Colapsar / expandir HUD
+        const hudPanel = document.getElementById('hud-panel');
+        document.getElementById('collapse-hud-btn').addEventListener('click', () => {
+            hudPanel.classList.add('collapsed');
+        });
+        document.getElementById('toggle-hud-btn').addEventListener('click', () => {
+            hudPanel.classList.remove('collapsed');
+        });
+
+        // Adaptación responsiva en redimensionamiento
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 8. BUCLE DE ANIMACIÓN ARMÓNICA (16.2 Hz) ---
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsed = clock.getElapsedTime();
+            const freq = parseFloat(sliderFreq.value);
+            const phaseDeg = parseFloat(sliderPhase.value);
+            const phaseRad = THREE.MathUtils.degToRad(phaseDeg);
+
+            // Velocidad angular normalizada respecto a la frecuencia base 16.2 Hz
+            const freqRatio = freq / 16.2;
+            const omega = elapsed * freqRatio * 0.45;
+
+            // Pulso del núcleo escalar 2w en (0,0,0)
+            const pulseRate = elapsed * (freq > 0 ? (freq / 16.2) * 3.2 : 0.8);
+            const pulseScale = 1 + 0.22 * Math.sin(pulseRate);
+            coreSphere.scale.set(pulseScale, pulseScale, pulseScale);
+            coreHalo.scale.set(1 + 0.35 * Math.cos(pulseRate), 1 + 0.35 * Math.cos(pulseRate), 1 + 0.35 * Math.cos(pulseRate));
+            corePointLight.intensity = 2.4 + 0.9 * Math.sin(pulseRate);
+
+            // Rotación armónica contra-rotatoria entre conchas duales + desfase Hunab Ku (18°)
+            if (freq > 0) {
+                shellS1.rotation.y = omega * 1.2 + phaseRad;
+                shellS1.rotation.x = Math.sin(omega * 0.5) * 0.15;
+
+                shellS2.rotation.y = -omega * 0.7 - phaseRad * 0.5;
+                shellS3.rotation.y = omega * 0.45 + phaseRad;
+                shellS4.rotation.y = -omega * 0.3 + phaseRad * 0.5;
+                shellS5.rotation.y = omega * 0.2;
+
+                groupMK.rotation.y = shellS3.rotation.y;
+                starField.rotation.y = elapsed * 0.015;
+            } else {
+                // Incluso en frecuencia 0 Hz, el deslizador de Desfase Hunab Ku permite girar manualmente el cristal
+                shellS1.rotation.y = phaseRad;
+                shellS2.rotation.y = -phaseRad * 0.5;
+                shellS3.rotation.y = phaseRad;
+                shellS4.rotation.y = phaseRad * 0.5;
+                groupMK.rotation.y = phaseRad;
+            }
+
+            // Pulsos viajando por las 12 Líneas de Fuerza M_k
+            const explodeVal = parseFloat(sliderExplode.value);
+            const maxPulseDist = mkRadius * (1 + explodeVal * 0.55);
+            mkPulses.forEach(p => {
+                const t = ((elapsed * freqRatio * 0.45) + p.offset) % 1.0;
+                const dist = t * maxPulseDist;
+                p.mesh.position.copy(p.dir).multiplyScalar(dist);
+                const s = Math.sin(t * Math.PI) * 1.1;
+                p.mesh.scale.set(s, s, s);
+            });
+
+            // Respiración luminosa de los 12 nodos del Cuboctaedro (S3)
+            const nodePulse = 1 + 0.28 * Math.sin(pulseRate * 1.5);
+            s3NodeMeshes.forEach(m => m.scale.set(nodePulse, nodePulse, nodePulse));
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>
