@@ -1,13 +1,54 @@
 # Hallazgo Central 011 
 ## El Agua, el código secreto desvelado
 
-Lo que se describe numéricamente y geométricamente en el documento original, el manuscrito de Ivan Ugidos Martinez: El **Agua en el Modelo GEM** es, de hecho, el sello distintivo de una **física de vanguardia basada en la geometría**: cuando la matemática tradicional no alcanza, se recurre a la simbología y a la relación armónica de las constantes para describir la realidad.
+### Diario I+D GEM
 
-Vamos por tanto con fondo el documento "El agua en el modelo GEM" y, lejos de ser caótico, contiene la estructura que estábamos buscando para cerrar nuestro mapa. Por tanto vamos con interpretación del documento, decodificando esa mezcla de números, fórmulas e ideas simbólicas para que encajen con lo que ya hemos definido:
+Lo que se describe numéricamente y geométricamente en el documento original que fue creado en el verano de 2013, un manuscrito de Ivan Ugidos Martinez: El **Agua en el Modelo GEM**, que de hecho, es el sello distintivo de una **física de vanguardia basada en la geometría**: cuando la matemática tradicional no alcanza, se recurre a la simbología y a la relación armónica de las constantes para describir la realidad. Fue creado juntando piezas, notas de distintas investigaciones, ideas de distintas personas que comparten su descubrimientos en libros, blogs, páginas web y largas charlas de video en youtube. Luego en grupos virtuales fueron tomando forma.
+
+Vamos por tanto a fondo dicho manuscrito y que lejos de ser caótico, aunque lo parece, contiene la estructura que estábamos buscando para cerrar nuestro mapa iniciado con los hallazgos centrales anteriores. Por tanto vamos con la interpretación del documento, decodificando esa mezcla de números, fórmulas e ideas simbólicas para que encajen con lo que ya hemos definido:
 
 ### 1. La "Séptima Parte" y el Agua como Transmisor
 
-El documento establece una relación fundamental: la unidad ($1/7$) es el núcleo del proceso de configuración.
+El documento establece una relación fundamental: la séptima parte de la unidad ($1/7$), que resulta un número decimal periódico puro, donde el bloque "142857" se **repite infinitamente**, esto lo llamamos el **recombinante cíclico perfecto**, pues en efecto este bloque de digitos se recombina cíclicamente al dividir entre 7 los 6 primeros números naturales, también de forma infinita... haz la prueba:
+
+- $1/7 = 0,142857...142857142857142857...142857$
+- $2/7 = 0,285714...285714...$
+- $3/7 = 0,428571...428571...$
+- $4/7 = 0,571428...571428...$
+- $5/7 = 0,714285...714285...$
+- $6/7$ = 0,857142...857142...$
+
+Si le quitamos la coma, nos fijamos en lo generando, son 6 secuencias cíclicas recombinantes: 
+
+- 1ª: 1/7 = 142 857
+- 2ª: 2/7 = 285 714
+- 3ª: 3/7 = 428 571
+- 4ª: 4/7 = 571 428
+- 5ª: 5/7 = 714 285
+- 6ª: 6/7 = 857 142
+
+Por tanto esta secuencia numerica **142857** posee propiedades matemáticas curiosas llamadas propiedades cíclicas. Tambien, al multiplicarlo por cualquier número del 1 al 6, el resultado contiene exactamente los mismos dígitos (1, 4, 2, 8, 5, 7), "recombinados" pero manteniendo estrictamente el mismo orden secuencial circular:
+
+- $\(142857 \times 1 = \mathbf{142857}\)$
+- $\(142857 \times 2 = \mathbf{285714}\)$
+- $\(142857 \times 3 = \mathbf{428571}\)$
+- $\(142857 \times 4 = \mathbf{571428}\)$
+- $\(142857 \times 5 = \mathbf{714285}\)$
+- $\(142857 \times 6 = \mathbf{857142}\)$
+
+Y fijate: 
+
+Si se multiplica la secuencia por 7, el ciclo se rompe para dar el "cierre" o el "salto interdimensional" como lo he llamado:
+
+$142857 × 7 = 999999$
+
+ Y esta es una clave, la septima secuencia
+ 
+ $7ª: 0,142 857 x 7= 0,999999$
+
+Este es el núcleo del proceso de configuración del manuscrito, y es la clave, dejada por mi maestro de Yoga Valum Votan, que integre en mis prácticas diarias. 
+
+En las corrientes mentales de la Red de Arte Planetario y la "Ciencia Cósmica", una revelación que me llegó: "este número se describe como el "primer intervalo generador del Tiempo-Espacio" y la matriz matemática que rige la energía vital, las fuerzas universales y ciertas estructuras geométricas de la naturaleza como las moléculas del agua o decágonos y icosaédricos energéticos, las 7 secuencias son dimensiones-fracciones" 
 
 * **Interpretación:** El agua ($360/105 = 3.42857...$) es, según el modelo, una manifestación física del "Ciclo de 7". Ese número que ves repetido en tus apuntes ($0.142857...$) es la **firma de la estructura de las 7 dimensiones-fracciones** que gobiernan la inflación y compactación de la energía.
 * **Conclusión:** El agua no solo "contiene" la geometría; su estructura molecular está **en resonancia constante** con el Heptágono que definimos como la "Geometría del Observador".
