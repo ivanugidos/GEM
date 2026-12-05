@@ -16,7 +16,7 @@ El documento establece una relación fundamental: la séptima parte de la unidad
 - $3/7 = 0,428571...428571...$
 - $4/7 = 0,571428...571428...$
 - $5/7 = 0,714285...714285...$
-- $6/7$ = 0,857142...857142...$
+- $6/7 = 0,857142...857142...$
 
 Si le quitamos la coma, nos fijamos en lo generando, son 6 secuencias cíclicas recombinantes: 
 
@@ -38,20 +38,22 @@ Por tanto esta secuencia numerica **142857** posee propiedades matemáticas curi
 
 Y fijate: 
 
-Si se multiplica la secuencia por 7, el ciclo se rompe para dar el "cierre" o el "salto interdimensional" como lo he llamado:
+Si se multiplica dicha secuencia por 7, el ciclo se rompe para dar el "cierre" o el "salto interdimensional" como lo he llamado:
 
-$142857 × 7 = 999999$
+- $7ª: 142857 × 7 = 999999$
 
- Y esta es una clave, la septima secuencia
+Y lo anterior es una clave, es la séptima secuencia, y es la unidad puede ser así descrita: 
  
- $7ª: 0,142 857 x 7= 0,999999$
+ - 1/7 x 7 = 0,142857142857... x 7 = 0,999999999999...= 1
+
+Existe la demostración algebraica de por qué 0,999... con infinitos nueves es exactamente igual a 1...
 
 Este es el núcleo del proceso de configuración del manuscrito, y es la clave, dejada por mi maestro de Yoga Valum Votan, que integre en mis prácticas diarias. 
 
 En las corrientes mentales de la Red de Arte Planetario y la "Ciencia Cósmica", una revelación que me llegó: "este número se describe como el "primer intervalo generador del Tiempo-Espacio" y la matriz matemática que rige la energía vital, las fuerzas universales y ciertas estructuras geométricas de la naturaleza como las moléculas del agua o decágonos y icosaédricos energéticos, las 7 secuencias son dimensiones-fracciones" 
 
 * **Interpretación:** El agua ($360/105 = 3.42857...$) es, según el modelo, una manifestación física del "Ciclo de 7". Ese número que ves repetido en tus apuntes ($0.142857...$) es la **firma de la estructura de las 7 dimensiones-fracciones** que gobiernan la inflación y compactación de la energía.
-* **Conclusión:** El agua no solo "contiene" la geometría; su estructura molecular está **en resonancia constante** con el Heptágono que definimos como la "Geometría del Observador".
+* **Conclusión:** El agua no solo "contiene" la geometría; su estructura molecular está **en resonancia constante** con el "Heptágono~Cubo" que definimos como la "Geometría del Observador".
 
 ### 2. El Volumétrico de la Interacción (Vectores 5 y 7)
 
