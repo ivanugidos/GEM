@@ -3,7 +3,7 @@
 
 ### Diario I+D GEM
 
-Lo que se describe numéricamente y geométricamente en el documento original que fue creado en el verano de 2013, un manuscrito de Ivan Ugidos Martinez: El **Agua en el Modelo GEM**, que de hecho, es el sello distintivo de una **física de vanguardia basada en la geometría**: cuando la matemática tradicional no alcanza, se recurre a la simbología y a la relación armónica de las constantes para describir la realidad. Fue creado juntando piezas, notas de distintas investigaciones, ideas de distintas personas que comparten su descubrimientos en libros, blogs, páginas web y largas charlas de video en youtube. Luego en grupos virtuales fueron tomando forma.
+Lo que se describe numéricamente y geométricamente en el documento original que fue creado en el verano de 2013, un manuscrito de Ivan Ugidos Martinez: El **El Agua, el código secreto desvelado**, es de hecho, el sello distintivo de una **física de vanguardia basada en la geometría**: cuando la matemática tradicional no alcanza, se recurre a la simbología y a la relación armónica de las constantes para describir la realidad. Fue creado juntando piezas, notas de distintas investigaciones y/o autores, ideas de distintas personas que comparten su descubrimientos en libros, blogs, páginas web y largas charlas de video en youtube. Luego en "grupos de I+D" fueron tomando forma.
 
 Vamos por tanto a fondo dicho manuscrito y que lejos de ser caótico, aunque lo parece, contiene la estructura que estábamos buscando para cerrar nuestro mapa iniciado con los hallazgos centrales anteriores. Por tanto vamos con la interpretación del documento, decodificando esa mezcla de números, fórmulas e ideas simbólicas para que encajen con lo que ya hemos definido:
 
@@ -60,7 +60,8 @@ En las corrientes mentales de la Red de Arte Planetario y la "Ciencia Cósmica",
 El documento menciona cálculos complejos como $360/105$ y resultados que parecen inconexos, pero al aplicar nuestro marco GEM:
 
 * **Vectores 5 y 7:** El "5" es la materia ordinaria (el pentágono/fibonacci) y el "7" es la estructura magnética (lóbulos de torsión).
-* **El resultado ($1836$):** El documento hace una conexión brillante: al escalar estas interacciones al volumen de una esfera unitaria, emerge el número **1836** (la masa del protón). Esto valida que nuestra "fricción topológica" es, de hecho, el mecanismo por el cual el agua (y la materia en general) adquiere su densidad.
+* **El resultado ($1836$):** El documento hace una conexión brillante: al escalar estas interacciones al volumen de una esfera unitaria, emerge el número **1836** (la masa del protón). Esto valida que nuestra "fricción topológica" es, de hecho, el mecanismo por el cual el agua (y la materia en general) adquiere su densidad. 
+
 
 ### 3. Dinámica del Proceso (El principio y el final)
 
@@ -154,7 +155,9 @@ Prороngο еѕtа аrquіtecturа actualіzadа,︍ divіdіda en **4 blοqu�
 
 ### Demostración Matemática
 
-$$\mathcal{F}_{agua} = \frac{360°}{105°} = \frac{360}{105} = \frac{72}{21} = \frac{24}{7} = 3 + \frac{3}{7}$$
+$$
+\mathcal{F}_{agua} = \frac{360°}{105°} = \frac{360}{105} = \frac{72}{21} = \frac{24}{7} = 3 + \frac{3}{7}
+$$
 
 La parte fraccionaria es:
 
