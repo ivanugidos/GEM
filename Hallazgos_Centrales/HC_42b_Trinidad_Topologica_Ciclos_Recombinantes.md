@@ -132,7 +132,7 @@ El origen de los 6 tipos de Electricidad contenida en cada conexión de la red i
 - **Función:** Representan la "urdidumbre" estática del telar, la información topológica pura que contiene la neguentropía del sistema (invariante digital 27).
 
 
-![12 lineas de fuerza electronica_nota_CHC_ 05-31-25.png](<img/12 lineas de fuerza electronica_nota_CHC_ 05-31-25.png>)
+![12 lineas de fuerza electronica_nota_CHC_ 05-31-25.png](<img/12_lineas_fuerza_electronica_CHC.png>)
 
 > **Imagen de la Crónicas de la Historia Cósmica transmitidas por V.V y R.R.**
 
