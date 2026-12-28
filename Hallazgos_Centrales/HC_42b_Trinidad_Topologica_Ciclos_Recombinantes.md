@@ -120,7 +120,7 @@ Donde cada $\hat{n}_k$ tiene su par opuesto $-\hat{n}_k$,︎ garаntizаndο lа
 
 En el estado fundamental del vacío (antes de la ruptura de simetría espacial $SO(3) \to I_h$), la energía que se mide como campos vectoriales clásicos, en si mismo es energía que se manifiesta como un **Fluido Eléctrico Primario (Partón Cúbico)** que es cuantificable y medible.
 
-![alt text](Parton_ciencia_cosmica_rem.png)
+![alt text](img/Parton_ciencia_cosmica_rem.png)
 
 > **Imagen GEM:** *Fuente editada de la obra escrita de V.V y R.R* **Cronicas de la Historia Cósmica ~ Volumen 4 ~ Apendice: Ciencia Cósmica Rem**
 
@@ -132,7 +132,7 @@ El origen de los 6 tipos de Electricidad contenida en cada conexión de la red i
 - **Función:** Representan la "urdidumbre" estática del telar, la información topológica pura que contiene la neguentropía del sistema (invariante digital 27).
 
 
-![12 lineas de fuerza electronica_nota_CHC_ 05-31-25.png](<img/12_lineas_fuerza_electronica_CHC.png>)
+![12 lineas de fuerza electronica_CHC.png](<img/12_lineas_fuerza_electronica_CHC.png>)
 
 > **Imagen de la Crónicas de la Historia Cósmica transmitidas por V.V y R.R.**
 
